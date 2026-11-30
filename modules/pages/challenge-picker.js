@@ -42,6 +42,7 @@
     let trackGranularity = GRANULARITY_TRACK;
 
     let filterEra = [];
+    let eraClearButton = null;
     let filterWheel = '';
     let filterTrans = '';
     let filterRating = '';
@@ -840,6 +841,14 @@
 
         menu.innerHTML = `<div class="era-checkbox-list">${optionsHtml}</div>`;
 
+        eraClearButton = CustomSelect.createClearButton(root, () => {
+            allCb.checked = true;
+            allCb.dispatchEvent(new Event('change', { bubbles: true }));
+            menu.hidden = true;
+            toggle.setAttribute('aria-expanded', 'false');
+            root.classList.remove('is-open');
+        });
+
         // Toggle open/close
         toggle.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -903,7 +912,7 @@
                     if (!anyChecked) allCb.checked = true;
                 }
             }
-            updateEraFilterState(allCb, eraCbs, toggle);
+            updateEraFilterState(allCb, eraCbs, toggle, root);
             ssSet('filter-era', JSON.stringify(filterEra));
         });
 
@@ -919,20 +928,24 @@
             } catch (_) { /* ignore bad data */ }
         }
 
-        updateEraFilterState(allCb, eraCbs, toggle);
+        updateEraFilterState(allCb, eraCbs, toggle, root);
     }
 
-    function updateEraFilterState(allCb, eraCbs, toggle) {
+    function updateEraFilterState(allCb, eraCbs, toggle, root) {
         if (allCb.checked) {
             filterEra = [];
+            root.classList.remove('has-selection');
+            eraClearButton.hidden = true;
             toggle.innerHTML = 'All years \u25be';
         } else {
             filterEra = eraCbs.filter(cb => cb.checked).map(cb => cb.value);
+            root.classList.add('has-selection');
+            eraClearButton.hidden = filterEra.length === 0;
             const labels = filterEra.map(v => {
                 const opt = ERA_OPTIONS.find(o => o.value === v);
                 return opt ? opt.label.replace(/\s*\(.*\)/, '') : v;
             });
-            toggle.innerHTML = (labels.join(' + ') || 'All years') + ' \u25be';
+            toggle.innerHTML = labels.join(' + ') || 'All years';
         }
     }
 

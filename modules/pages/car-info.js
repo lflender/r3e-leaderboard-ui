@@ -140,6 +140,8 @@
   }
 
   function saveExpandedClassGroups() {
+    if (classFilter && !classFilter.startsWith('superclass:')) return;
+
     tableContainer.querySelectorAll('.driver-group-header').forEach(header => {
       if (header.classList.contains('collapsed')) {
         expandedClassGroups.delete(header.dataset.group);
@@ -375,9 +377,10 @@
     }
   }, { searchable: false });
   const classSelect = new CustomSelect('class-filter-ui-cars', classOptions, (v, opts) => {
+    saveExpandedClassGroups();
     classFilter = v;
     PageFilterState.write('cars', 'class', v);
-    const stats = renderResults();
+    const stats = renderResults({ skipExpandedClassGroupSave: true });
     if (opts?.source === 'user') {
       trackCarInfoFilter('class', v, stats);
     }
@@ -400,10 +403,10 @@
   setupSearchInput();
   setupRatingTransferControls();
 
-  function carMatchesFilters(car) {
+  function carMatchesFilters(car, className) {
     const w = (car.wheel_cat || '').toLowerCase();
     const t = String(car.transmission_cat || '').trim().toLowerCase();
-    const c = (car.car_class || car.class || '').toLowerCase();
+    const c = (className || car.car_class || car.class || '').toLowerCase();
     const carName = String(car.car || '').toLowerCase();
     
     // Handle wheel filter - check if it's the combined filter
@@ -588,6 +591,7 @@
       '</tr></thead><tbody>';
 
     const isSuperclassFilter = classFilter && classFilter.startsWith('superclass:');
+    const isSingleClassFilter = classFilter && !isSuperclassFilter;
     const superclassClasses = new Set();
     if (isSuperclassFilter) {
       const superclassName = classFilter.replace('superclass:', '');
@@ -604,7 +608,7 @@
       if (isSuperclassFilter && !superclassClasses.has(className)) return;
 
       const slug = `class-${String(className).replace(/\s+/g,'-').replace(/[^a-z0-9\-]/gi,'').toLowerCase()}`;
-      const filteredCars = (cls.cars || []).filter(carMatchesFilters);
+      const filteredCars = (cls.cars || []).filter(car => carMatchesFilters(car, className));
       if (filteredCars.length === 0) return;
       displayedClasses++;
 
@@ -679,7 +683,7 @@
       '<button type="button" class="cars-table-toolbar-btn" id="cars-unfold-all" title="Expand all classes">Expand all</button>' +
       '</div>' + html + '</div>';
     tableContainer.querySelectorAll('.driver-group-header').forEach(function(header) {
-      if (!expandedClassGroups.has(header.dataset.group)) {
+      if (!expandedClassGroups.has(header.dataset.group) && !isSingleClassFilter) {
         header.classList.add('collapsed');
         tableContainer.querySelectorAll(`tr.${header.dataset.group}`).forEach(function(row) {
           row.style.display = 'none';
@@ -797,7 +801,7 @@
       const className = cls.class || 'Uncategorized';
       if (isSuperclassFilter && !superclassClasses.has(className)) return;
 
-      const filteredCars = (cls.cars || []).filter(carMatchesFilters);
+      const filteredCars = (cls.cars || []).filter(car => carMatchesFilters(car, className));
       if (filteredCars.length === 0) return;
       displayedClasses++;
 
@@ -821,8 +825,8 @@
     return { displayedCars, displayedClasses };
   }
 
-  function renderResults() {
-    saveExpandedClassGroups();
+  function renderResults({ skipExpandedClassGroupSave = false } = {}) {
+    if (!skipExpandedClassGroupSave) saveExpandedClassGroups();
     return viewMode === 'tiles' ? renderTiles() : renderTable();
   }
 

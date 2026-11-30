@@ -68,6 +68,40 @@ describe('CustomSelect', () => {
         expect(select.isOpen()).toBe(false);
     });
 
+    test('clear button resets selection without opening the menu', () => {
+        const onChange = vi.fn();
+        const select = new window.CustomSelect('test-select', [
+            { value: '', label: 'All classes' },
+            { value: 'gt3', label: 'GT3' }
+        ], onChange);
+
+        select.setValue('gt3', { source: 'user' });
+        expect(select.clearButton.hidden).toBe(false);
+        expect(select.toggle.textContent).not.toContain('▾');
+
+        select.clearButton.click();
+
+        expect(select.getValue()).toBe('');
+        expect(select.clearButton.hidden).toBe(true);
+        expect(select.toggle.textContent).toContain('All classes');
+        expect(select.toggle.textContent).toContain('▾');
+        expect(select.isOpen()).toBe(false);
+        expect(onChange).toHaveBeenLastCalledWith('', { source: 'user' });
+    });
+
+    test('clicking the rest of the toggle still opens the selected filter', () => {
+        const select = new window.CustomSelect('test-select', [
+            { value: '', label: 'All classes' },
+            { value: 'gt3', label: 'GT3' }
+        ]);
+        select.setValue('gt3', { notify: false });
+
+        select.toggle.click();
+
+        expect(select.isOpen()).toBe(true);
+        expect(select.getValue()).toBe('gt3');
+    });
+
     test('closes when clicking outside', () => {
         const select = new window.CustomSelect('test-select', [
             { value: '', label: 'All classes' }

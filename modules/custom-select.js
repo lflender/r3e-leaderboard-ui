@@ -26,6 +26,7 @@ class CustomSelect {
         this.toggle = this.root.querySelector('.custom-select__toggle');
         this.menu = this.root.querySelector('.custom-select__menu');
         this.options = options;
+        this.initialValue = options[0]?.value ?? '';
         this.onChange = onChange;
         this.searchable = opts.searchable !== false;
         this.currentValue = '';
@@ -43,10 +44,31 @@ class CustomSelect {
     init() {
         if (!this.toggle || !this.menu) return;
         
+        this.clearButton = CustomSelect.createClearButton(this.root, () => {
+            this.setValue(this.initialValue, { source: 'user' });
+        });
         this.buildMenu();
         this.attachEventListeners();
         // Initialize UI without firing change callbacks.
-        this.setValue('', { notify: false, source: 'init' }); // Set to first option
+        this.setValue(this.initialValue, { notify: false, source: 'init' });
+    }
+
+    static createClearButton(root, onClear) {
+        const filterLabel = (root.getAttribute('aria-label') || 'filter')
+            .replace(/^Filter by\s+/i, '');
+        const clearButton = document.createElement('button');
+        clearButton.type = 'button';
+        clearButton.className = 'custom-select__clear';
+        clearButton.setAttribute('aria-label', `Clear ${filterLabel}`);
+        clearButton.textContent = '×';
+        clearButton.hidden = true;
+        clearButton.addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            onClear();
+        });
+        root.appendChild(clearButton);
+        return clearButton;
     }
     
     /**
@@ -278,9 +300,13 @@ class CustomSelect {
             const logoHtml = CustomSelect.buildLogosHtml(opt);
             const aliasHtml = CustomSelect.buildTrackAliasHtml(opt);
             
-            this.toggle.innerHTML = `${logoHtml}<span class="custom-select__label">${formattedLabel}</span>${aliasHtml} ▾`;
+            const arrow = value === this.initialValue ? ' ▾' : '';
+            this.toggle.innerHTML = `${logoHtml}<span class="custom-select__label">${formattedLabel}</span>${aliasHtml}${arrow}`;
         }
         
+        const hasSelection = value !== this.initialValue;
+        this.root.classList.toggle('has-selection', hasSelection);
+        this.clearButton.hidden = !hasSelection;
         this.updateSelectedState();
         this.close();
         

@@ -11,6 +11,7 @@ describe('ChallengePicker page', () => {
     beforeAll(() => {
         window.R3EAnalytics = { track: vi.fn() };
         window.R3EUtils = { escapeHtml: (v) => String(v ?? '') };
+        loadBrowserScript('modules/custom-select.js');
         window.FlagHelper = { countryToFlag: country => country ? `<span class="flag">${country}</span>` : '' };
         window.CarRatings = { buildCarId: () => 'car-id', get: () => 3 };
         window.R3ETrackUtils = {};
@@ -379,6 +380,23 @@ describe('ChallengePicker page', () => {
 
         const saved = sessionStorage.getItem('challenge-filter-era');
         expect(saved).toBe(JSON.stringify(['oldies']));
+    });
+
+    test('clear button resets era selections and their saved state', () => {
+        const root = document.getElementById('challenge-era-filter');
+        const menu = root.querySelector('.custom-select__menu');
+        const oldiesCb = menu.querySelector('input[value="oldies"]');
+        oldiesCb.checked = true;
+        oldiesCb.dispatchEvent(new Event('change', { bubbles: true }));
+        expect(root.querySelector('.custom-select__clear').hidden).toBe(false);
+
+        root.querySelector('.custom-select__clear').click();
+
+        expect(menu.querySelector('input[value=""]').checked).toBe(true);
+        expect(oldiesCb.checked).toBe(false);
+        expect(root.querySelector('.custom-select__clear').hidden).toBe(true);
+        expect(root.querySelector('.custom-select__toggle').textContent).toContain('All years');
+        expect(sessionStorage.getItem('challenge-filter-era')).toBe('[]');
     });
 
     test('era filter state is restored from sessionStorage on init', () => {

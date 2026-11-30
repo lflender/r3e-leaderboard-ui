@@ -87,6 +87,57 @@
     white-space: nowrap;
     overflow: hidden;
 }
+.custom-select.has-selection .custom-select__toggle {
+    padding-right: 2.4rem;
+}
+.custom-select__clear {
+    position: absolute;
+    top: calc(50% - 0.5px);
+    right: 0.45rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    padding: 0;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: 0;
+    line-height: 0;
+    cursor: pointer;
+}
+.custom-select__clear::before,
+.custom-select__clear::after {
+    position: absolute;
+    top: calc(50% - 1px);
+    left: 50%;
+    width: 0.7rem;
+    height: 1.5px;
+    border-radius: 999px;
+    background: currentColor;
+    content: '';
+}
+.custom-select__clear::before {
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+.custom-select__clear::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
+}
+.custom-select__clear:hover {
+    background: var(--color-hover-bg);
+    color: var(--color-text-primary);
+}
+.custom-select__clear:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+}
+.custom-select__clear[hidden] {
+    display: none;
+}
 .custom-select__menu {
     position: absolute;
     left: 0;

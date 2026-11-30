@@ -299,6 +299,86 @@ describe('car-info integration', () => {
         expect(document.querySelector(`tr.${restoredGt4Header.dataset.group}`).style.display).toBe('none');
     });
 
+    it('temporarily expands a single filtered class and restores the previous group state', async () => {
+        window.CARS_DATA = [
+            {
+                class: 'GT3',
+                cars: [{ car: 'BMW M4 GT3', car_class: 'GT3', wheel_cat: 'GT', transmission_cat: 'Paddles' }]
+            },
+            {
+                class: 'GT4',
+                cars: [{ car: 'Audi R8 LMS GT4', car_class: 'GT4', wheel_cat: 'GT', transmission_cat: 'Paddles' }]
+            }
+        ];
+        window.PageFilterState.write('cars', 'expandedClassGroups', ['class-gt3']);
+
+        loadBrowserScript('modules/pages/car-info.js');
+        await new Promise(resolve => setTimeout(resolve, 0));
+
+        window.customSelects['class-filter-ui-cars'].onChange('GT4');
+        const filteredGt4Header = document.querySelector('.driver-group-header[data-group="class-gt4"]');
+        expect(filteredGt4Header.classList.contains('collapsed')).toBe(false);
+        expect(document.querySelector(`tr.${filteredGt4Header.dataset.group}`).style.display).toBe('');
+        expect(window.PageFilterState.read('cars').expandedClassGroups).toEqual(['class-gt3']);
+
+        window.customSelects['class-filter-ui-cars'].onChange('');
+        const restoredGt3Header = document.querySelector('.driver-group-header[data-group="class-gt3"]');
+        const restoredGt4Header = document.querySelector('.driver-group-header[data-group="class-gt4"]');
+        expect(restoredGt3Header.classList.contains('collapsed')).toBe(false);
+        expect(restoredGt4Header.classList.contains('collapsed')).toBe(true);
+    });
+
+    it('does not automatically expand groups for a multi-class filter', async () => {
+        window.CARS_DATA = [
+            {
+                class: 'GT3',
+                superclass: 'GT',
+                cars: [{ car: 'BMW M4 GT3', car_class: 'GT3', wheel_cat: 'GT', transmission_cat: 'Paddles' }]
+            },
+            {
+                class: 'GT4',
+                superclass: 'GT',
+                cars: [{ car: 'Audi R8 LMS GT4', car_class: 'GT4', wheel_cat: 'GT', transmission_cat: 'Paddles' }]
+            }
+        ];
+
+        loadBrowserScript('modules/pages/car-info.js');
+        await new Promise(resolve => setTimeout(resolve, 0));
+
+        window.customSelects['class-filter-ui-cars'].onChange('superclass:GT');
+        expect(Array.from(document.querySelectorAll('.driver-group-header'))
+            .every(header => header.classList.contains('collapsed'))).toBe(true);
+    });
+
+    it('filters cars by their canonical class when car class labels are normalized', async () => {
+        const affectedClassNames = [
+            'C-Klasse DTM 2005',
+            'Cayman GT4 Trophy by Manthey-Racing',
+            'Crosslé 90F',
+            'Crosslé 9S',
+            'CUPRA Leon e-Racer',
+            'FR X-17 Cup',
+            'FR X-22 Cup',
+            'FR X-90 Cup',
+            'KTM X-Bow RR Cup',
+            'Mazda MX-5 Cup'
+        ];
+        loadBrowserScript('modules/data/cars.js');
+        const affectedClasses = window.CARS_DATA.filter(entry => affectedClassNames.includes(entry.class));
+        window.CARS_DATA = affectedClasses;
+        localStorage.removeItem('carInfoViewMode');
+
+        loadBrowserScript('modules/pages/car-info.js');
+        await new Promise(resolve => setTimeout(resolve, 0));
+
+        expect(affectedClasses).toHaveLength(affectedClassNames.length);
+        const classSelect = window.customSelects['class-filter-ui-cars'];
+        affectedClasses.forEach(entry => {
+            classSelect.onChange(entry.class, { source: 'user' });
+            expect(document.querySelectorAll('#cars-info-table tr.driver-data-row')).toHaveLength(entry.cars.length);
+        });
+    });
+
     it('restores saved filters and applies them on page load', async () => {
         window.CARS_DATA[0].cars[0].car_class = 'GT3';
         window.FilterOptionsService.getClassOptionsFromCarsData.mockReturnValue([

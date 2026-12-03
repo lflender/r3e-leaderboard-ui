@@ -1,6 +1,7 @@
 # Analytics Event Contract
 
 This document defines the canonical front-end analytics taxonomy used by page modules.
+PostHog surveys are disabled; pageview and custom event capture remain enabled.
 
 ## Taxonomy
 

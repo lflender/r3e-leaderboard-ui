@@ -55,6 +55,15 @@ describe('R3EAnalytics.track', () => {
     });
 });
 
+describe('PostHog configuration', () => {
+    it('disables surveys while keeping pageview capture enabled', () => {
+        expect(window.posthog._i[0][1]).toEqual(expect.objectContaining({
+            disable_surveys: true,
+            capture_pageview: true
+        }));
+    });
+});
+
 describe('R3EAnalytics public API shape', () => {
     it('exposes init and track', () => {
         expect(typeof window.R3EAnalytics.init).toBe('function');

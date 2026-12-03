@@ -25,10 +25,11 @@
         <meta name="twitter:image" content="https://r3e-leaderboards.info/images/rle-share.png">
         
         <!-- Analytics (PostHog via first-party proxy) -->
-        <script src="modules/analytics.js?v=8" defer></script>
+        <script src="modules/analytics.js?v=9" defer></script>
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
         
-        <link rel="stylesheet" href="styles/style.css?v=313">
+        <link rel="stylesheet" href="styles/style.css?v=318">
+        <link rel="stylesheet" href="styles/components/detail-customizer-controls.css?v=6">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css"/>
         <!-- Site Icons -->
         <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=3">
@@ -81,6 +82,7 @@
                         <div class="custom-select__option" role="option" aria-selected="true">All cars</div>
                     </div>
                 </div>
+                <div id="detail-customize-ui" class="detail-customize"></div>
                 <div id="difficulty-filter-ui" aria-label="Filter by difficulty"></div>
             </div>
             <div id="detail-results-container"></div>
@@ -120,13 +122,14 @@
     <script src="modules/status-display.js?v=10" defer></script>
     <script src="modules/sort-service.js?v=6" defer></script>
     <script src="modules/table-renderer.js?v=55" defer></script>
-    <script src="modules/difficulty-filter.js?v=3" defer></script>
+    <script src="modules/difficulty-filter.js?v=5" defer></script>
+    <script src="modules/detail-customizer.js?v=5" defer></script>
     <script src="modules/template-helper.js?v=3" defer></script>
     <script src="modules/data/track-images.js?v=5" defer></script>
     <script src="modules/tooltip.js?v=2" defer></script>
     <script src="modules/charts/cars-chart.js?v=3" defer></script>
     <script src="modules/charts/entries-chart.js?v=3" defer></script>
     <script src="modules/filter-state.js?v=1" defer></script>
-    <script src="modules/pages/detail.js?v=80" defer></script>
+    <script src="modules/pages/detail.js?v=88" defer></script>
 </body>
 </html>

@@ -198,5 +198,19 @@ describe('toggleDifficulty (via click)', () => {
         expect(updated.has('Amateur')).toBe(false);
         expect(updated.has('Get Real')).toBe(true);
     });
+
+    it('keeps the difficulty dropdown open while toggling options', () => {
+        const f = makeFilter('All difficulties');
+        const container = document.getElementById('container');
+        f.render(container);
+        f.bind(container);
+        container.querySelector('.detail-difficulty-toggle')
+            .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        container.querySelector('button[data-difficulty="Amateur"]')
+            .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+        expect(container.querySelector('.detail-difficulty-menu').hidden).toBe(false);
+        expect(container.querySelector('.detail-difficulty-toggle').getAttribute('aria-expanded')).toBe('true');
+    });
 });
 

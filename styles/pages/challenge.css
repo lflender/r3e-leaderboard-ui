@@ -600,6 +600,7 @@
 
 .challenge-exclusions {
     grid-column: 1 / -1;
+    min-width: 0;
 }
 
 .challenge-exclusions__toggle {
@@ -676,6 +677,7 @@
 .challenge-exclusions__col {
     display: flex;
     flex-direction: column;
+    min-width: 0;
 }
 
 .challenge-exclusions__col:first-child {
@@ -744,20 +746,10 @@
 
 /* Class expander within exclusions */
 .challenge-exclusions__class-header {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
     padding: 0.3rem 0.45rem;
-    border-radius: var(--radius-sm);
     cursor: pointer;
     user-select: none;
     transition: background 0.12s;
-    font-size: 0.82rem;
-    color: var(--color-text-primary);
-}
-
-.challenge-exclusions__class-header:hover {
-    background: var(--color-hover-bg);
 }
 
 .challenge-exclusions__class-arrow {
@@ -778,19 +770,8 @@
     transform: rotate(90deg);
 }
 
-.challenge-exclusions__class-logo {
-    width: 22px;
-    height: 22px;
-    object-fit: contain;
-    flex-shrink: 0;
-}
-
 .challenge-exclusions__class-name {
     flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .challenge-exclusions__class-cb {
@@ -801,31 +782,9 @@
     height: 0.95em;
 }
 
-.challenge-exclusions__cars {
-    display: none;
-    flex-direction: column;
-    padding-left: 2rem;
-}
-
-.challenge-exclusions__class.is-open .challenge-exclusions__cars {
-    display: flex;
-}
-
 .challenge-exclusions__car-item {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.25rem 0.4rem;
-    border-radius: var(--radius-xs);
-    cursor: pointer;
     user-select: none;
     transition: background 0.12s;
-    font-size: 0.8rem;
-    color: var(--color-text-secondary);
-}
-
-.challenge-exclusions__car-item:hover {
-    background: var(--color-hover-bg);
 }
 
 .challenge-exclusions__car-item input[type="checkbox"] {
@@ -838,10 +797,6 @@
 
 .challenge-exclusions__car-label {
     flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 /* Excluded item styling — strikethrough */
@@ -867,7 +822,7 @@
 /* Responsive: stack columns on mobile */
 @media (max-width: 600px) {
     .challenge-exclusions__body {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .challenge-exclusions__col:first-child {
@@ -935,7 +890,7 @@
     }
 
     .challenge-pickers {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 

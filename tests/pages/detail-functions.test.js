@@ -153,6 +153,46 @@ describe('matchesCarFilter', () => {
     });
 });
 
+describe('detail customization analytics', () => {
+    it('reports applied selections with their detail context', () => {
+        const selection = { classIds: ['5', '6'], includedCars: { 5: ['BMW M4'] } };
+        window.R3EAnalytics.track.mockClear();
+        window.trackDetailCustomization(selection);
+
+        const properties = {
+            track_id: '1',
+            class_param: '2',
+            classes_param: '',
+            superclass_param: '',
+            selected_class_ids: ['5', '6'],
+            included_cars: { 5: ['BMW M4'] }
+        };
+        expect(window.R3EAnalytics.track).toHaveBeenCalledOnce();
+        expect(window.R3EAnalytics.track).toHaveBeenCalledWith('detail customization applied', properties);
+    });
+});
+
+describe('class filter ordering', () => {
+    it('sorts class options alphabetically after splitting partial superclasses', () => {
+        window.CARS_DATA = [
+            { superclass: 'GT4', class: 'GTR 4' },
+            { superclass: 'DTM', class: 'DTM 2025' },
+            { superclass: 'DTM', class: 'DTM 2024' },
+            { superclass: 'DTM', class: 'DTM 2023' }
+        ];
+        const options = [
+            { value: 'CATEGORY:GT4', label: 'GT4', classNames: [{ classId: '1', className: 'GTR 4' }] },
+            { value: 'CATEGORY:DTM', label: 'DTM', classNames: [
+                { classId: '2', className: 'DTM 2025' },
+                { classId: '3', className: 'DTM 2024' }
+            ] }
+        ];
+
+        expect(window.splitPartialSuperclassOptions(options).map(option => option.label))
+            .toEqual(['DTM 2024', 'DTM 2025', 'GT4']);
+    });
+});
+
 describe('difficulty preference localStorage', () => {
     it('saves and loads difficulty preference from localStorage', () => {
         window.saveDifficultyPreferenceToLocalStorage('Get Real');

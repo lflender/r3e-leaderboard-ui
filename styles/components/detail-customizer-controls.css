@@ -1,0 +1,123 @@
+#difficulty-filter-ui {
+    position: relative;
+}
+
+.detail-filters-row {
+    position: relative;
+}
+
+#detail-customize-ui {
+    position: static;
+}
+
+#car-filter-ui .custom-select__option[data-value^="CATEGORY:"] .custom-select__label {
+    font-weight: var(--font-weight-bold);
+}
+
+.detail-customize__toggle,
+.detail-difficulty-toggle {
+    justify-content: center;
+}
+
+.detail-customize__menu {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    left: 50%;
+    z-index: var(--z-popover);
+    display: flex;
+    flex-direction: column;
+    width: min(86vw, 34rem, 100%);
+    max-height: min(65vh, 34rem);
+    overflow: hidden;
+    transform: translateX(-50%);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-lg);
+}
+
+.detail-customize__menu[hidden] {
+    display: none;
+}
+
+.detail-customize__classes {
+    overflow-y: auto;
+    padding: var(--space-2);
+    scrollbar-width: thin;
+}
+
+.detail-customize__class-header {
+    min-height: 2rem;
+    padding: 0.25rem 0.4rem;
+}
+
+.detail-customize__class-checkbox,
+.detail-customize__car-item input[type="checkbox"] {
+    flex: 0 0 auto;
+    width: 0.95em;
+    height: 0.95em;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+
+.detail-customize__expand {
+    flex: 0 0 0.8em;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-size: 0.6em;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.detail-customize__class--single .detail-customize__expand {
+    visibility: hidden;
+}
+
+.detail-customize__class.is-open .detail-customize__expand {
+    transform: rotate(90deg);
+}
+
+.detail-customize__message {
+    margin: 0;
+    padding: 0 var(--space-3) var(--space-2);
+    color: var(--color-danger-light);
+    font-size: var(--font-size-xs);
+}
+
+.detail-customize__message:empty {
+    display: none;
+}
+
+.detail-difficulty-menu {
+    width: max-content;
+    min-width: 0;
+    max-height: none;
+    padding: 0.45rem;
+    overflow: visible;
+}
+
+.detail-difficulty-badges {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+}
+
+.detail-difficulty-badges .detail-difficulty-pill {
+    width: 100%;
+    text-align: left;
+}
+
+@media (max-width: 480px) {
+    #difficulty-filter-ui {
+        top: auto;
+        right: auto;
+    }
+
+    .detail-customize__menu {
+        width: min(90vw, 34rem, 100%);
+    }
+}

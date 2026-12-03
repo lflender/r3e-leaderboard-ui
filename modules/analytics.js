@@ -116,6 +116,7 @@ const R3EAnalytics = (() => {
             respect_dnt: false,
             // Disable session recording to keep things lightweight
             disable_session_recording: true,
+            disable_surveys: true,
             // Prevent toolbar assets from routing through the /t proxy
             // (they live on eu-assets.i.posthog.com, not eu.i.posthog.com)
             advanced_disable_toolbar_metrics: true,

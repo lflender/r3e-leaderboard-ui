@@ -227,6 +227,37 @@
 }
 
 @media (max-width: 768px) {
+    .detail-filters-row {
+        flex-wrap: nowrap;
+        gap: var(--space-2);
+    }
+
+    .detail-filters-row #car-filter-ui {
+        flex: 0 1 auto;
+        min-width: 0;
+    }
+
+    #detail-customize-ui,
+    #difficulty-filter-ui {
+        flex: 0 0 auto;
+    }
+
+    .detail-customize__toggle,
+    .detail-difficulty-toggle {
+        white-space: nowrap;
+    }
+
+    #car-filter-ui .custom-select__toggle {
+        width: 100%;
+        white-space: nowrap;
+    }
+
+    #car-filter-ui .custom-select__toggle .custom-select__label {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
     .detail-content {
         padding: 1rem 0.75rem;
         margin-top: 0;
@@ -267,6 +298,10 @@
 }
 
 @media (max-width: 480px) {
+    .detail-filters-row {
+        gap: var(--space-1);
+    }
+
     .detail-content {
         padding: 0.75rem 0.5rem;
     }

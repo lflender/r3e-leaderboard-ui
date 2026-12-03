@@ -153,6 +153,25 @@ describe('matchesCarFilter', () => {
     });
 });
 
+describe('detail customization analytics', () => {
+    it('reports applied selections with their detail context', () => {
+        const selection = { classIds: ['5', '6'], includedCars: { 5: ['BMW M4'] } };
+        window.R3EAnalytics.track.mockClear();
+        window.trackDetailCustomization(selection);
+
+        const properties = {
+            track_id: '1',
+            class_param: '2',
+            classes_param: '',
+            superclass_param: '',
+            selected_class_ids: ['5', '6'],
+            included_cars: { 5: ['BMW M4'] }
+        };
+        expect(window.R3EAnalytics.track).toHaveBeenCalledOnce();
+        expect(window.R3EAnalytics.track).toHaveBeenCalledWith('detail customization applied', properties);
+    });
+});
+
 describe('class filter ordering', () => {
     it('sorts class options alphabetically after splitting partial superclasses', () => {
         window.CARS_DATA = [

@@ -124,6 +124,18 @@ describe('detail customizer selection', () => {
         expect(document.querySelector('.detail-customize__message').textContent)
             .toBe('Select at least one car class or car.');
     });
+
+    it('reports the valid selection on apply', () => {
+        const onApply = vi.fn();
+        createCustomizer({ initialClassIds: ['5'], onApply });
+        const toggle = document.querySelector('.detail-customize__toggle');
+        toggle.click();
+        expect(onApply).not.toHaveBeenCalled();
+
+        document.querySelector('[data-detail-class="5"] input[data-detail-car="Audi R8"]').click();
+        toggle.click();
+        expect(onApply).toHaveBeenCalledWith({ classIds: ['5'], includedCars: { 5: ['BMW M4'] } });
+    });
 });
 
 describe('detail filter dropdown coordination', () => {

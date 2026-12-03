@@ -137,6 +137,18 @@ function trackDetailFilter(selectedDifficulty, selectedCar, resultCount) {
     });
 }
 
+function trackDetailCustomization(selection) {
+    if (typeof R3EAnalytics === 'undefined' || typeof R3EAnalytics.track !== 'function') return;
+    R3EAnalytics.track('detail customization applied', {
+        track_id: trackParam || '',
+        class_param: classParam || '',
+        classes_param: classesParam || '',
+        superclass_param: superclassParam || '',
+        selected_class_ids: selection.classIds,
+        included_cars: selection.includedCars
+    });
+}
+
 // ===========================================
 // Initialize
 // ===========================================
@@ -1772,6 +1784,7 @@ document.addEventListener('DOMContentLoaded', () => {
             escapeHtml: R3EUtils.escapeHtml,
             onApply: selection => {
                 const nextUrl = window.R3EDetailCustomizer.buildDetailUrl(window.location.href, selection);
+                trackDetailCustomization(selection);
                 window.location.assign(nextUrl);
             }
         });

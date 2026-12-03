@@ -35,6 +35,7 @@ PostHog surveys are disabled; pageview and custom event capture remain enabled.
 | `car info filter changed` | Cars wheel/trans/class filter changes via user input | `filter_name`, `filter_value`, `displayed_cars`, `displayed_classes` |
 | `detail page shown` | Detail page renders results or an empty state | `track_id`, `class_param`, `classes_param`, `superclass_param`, `car_param` |
 | `detail filter changed` | Detail page car/difficulty filters change via user input | `selected_difficulty`, `selected_car`, `result_count` |
+| `detail customization applied` | User applies a valid Detail customization | `track_id`, `class_param`, `classes_param`, `superclass_param`, `selected_class_ids`, `included_cars` |
 | `detail pagination changed` | Detail table page changes | `page_number`, `total_pages`, `result_count` |
 | `driver profile page shown` | Driver profile page renders with data | `driver_name`, `country`, `total_entries`, `has_team`, `has_avatar` |
 | `records page shown` | Records page first successful render completes | `filter_value`, `filter_label`, `filter_type` |

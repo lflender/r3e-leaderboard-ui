@@ -25,6 +25,7 @@
 
         let activeDifficulties = new Set(DIFFICULTIES);
         let onChange = null;
+        let isOpen = false;
 
         function setActiveDifficulties(nextSet) {
             activeDifficulties = new Set(nextSet);
@@ -70,7 +71,20 @@
                 return `<button type="button" class="difficulty-pill detail-difficulty-pill ${badgeClass}" data-difficulty="${escapeHtml(name)}" aria-pressed="${isActive ? 'true' : 'false'}" ${isDisabled ? 'disabled' : ''}>${escapeHtml(name)}</button>`;
             }).join('');
 
-            container.innerHTML = `<div class="detail-difficulty-badges">${badgesHtml}</div>`;
+            container.innerHTML = `<button type="button" class="custom-select__toggle detail-difficulty-toggle" aria-expanded="${isOpen ? 'true' : 'false'}">Difficulty &#9662;</button>
+                <div class="custom-select__menu detail-difficulty-menu" role="group" aria-label="Filter by difficulty" ${isOpen ? '' : 'hidden'}>
+                    <div class="detail-difficulty-badges">${badgesHtml}</div>
+                </div>`;
+        }
+
+        function setOpen(container, nextOpen) {
+            isOpen = nextOpen;
+            const toggle = container.querySelector('.detail-difficulty-toggle');
+            const menu = container.querySelector('.detail-difficulty-menu');
+            if (toggle && menu) {
+                toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                menu.hidden = !isOpen;
+            }
         }
 
         function toggleDifficulty(difficultyName, container) {
@@ -101,10 +115,25 @@
             container.addEventListener('click', (event) => {
                 const target = event.target;
                 if (!(target instanceof HTMLElement)) return;
+                if (target.closest('.detail-difficulty-toggle')) {
+                    setOpen(container, !isOpen);
+                    return;
+                }
                 const badge = target.closest('button[data-difficulty]');
                 if (!badge || badge.hasAttribute('disabled')) return;
                 toggleDifficulty(badge.getAttribute('data-difficulty') || '', container);
             });
+
+            container.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && isOpen) setOpen(container, false);
+            });
+
+            document.addEventListener('click', event => {
+                const eventPath = typeof event.composedPath === 'function' ? event.composedPath() : [];
+                if (!container.contains(event.target) && !eventPath.includes(container) && isOpen) {
+                    setOpen(container, false);
+                }
+            }, true);
         }
 
         function isDifficultyActive(value) {

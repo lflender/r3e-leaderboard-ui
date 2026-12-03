@@ -44,6 +44,7 @@ const DetailState = {
     carParam: R3EUtils.getUrlParam('car'),
     superclassParam: R3EUtils.getUrlParam('superclass'), // For combined view
     classesParam: R3EUtils.getUrlParam('classes'), // For specific multi-class categories (comma-separated IDs)
+    includedCarsParam: R3EUtils.getUrlParam('includedCars') || '',
     posParam: parseInt(R3EUtils.getUrlParam('pos') || ''),
     difficultyParam: getInitialDifficultyParam(),
     driverParam: R3EUtils.getUrlParam('driver') || '',
@@ -82,6 +83,7 @@ const classParam = DetailState.classParam;
 const carParam = DetailState.carParam;
 const superclassParam = DetailState.superclassParam;
 const classesParam = DetailState.classesParam;
+const includedCarsParam = DetailState.includedCarsParam;
 const posParam = DetailState.posParam;
 const difficultyParam = DetailState.difficultyParam;
 const driverParam = DetailState.driverParam;
@@ -337,18 +339,19 @@ async function fetchSpecificClassesDetails() {
         }));
 
         const allEntries = await dataService.buildCombinedLeaderboard(trackParam, classSpecs);
+        const includedEntries = filterByIncludedCars(allEntries);
         
         // Set page titles for specific classes view
         setSpecificClassesDetailTitles(specificClassIds);
 
         // Store unfiltered results
-        unfilteredResults = allEntries;
+        unfilteredResults = includedEntries;
         
         // Build car filter from data
-        buildCarFilter(allEntries);
+        buildCarFilter(includedEntries);
         
         // Apply initial difficulty state from URL param or persisted preference.
-        allResults = applyInitialDifficultyFilter(allEntries);
+        allResults = applyInitialDifficultyFilter(includedEntries);
 
         // Calculate page and display
         currentPage = 1;
@@ -379,7 +382,7 @@ async function fetchSpecificClassesDetails() {
 
         // Background enrichment
         dataService.enrichEntriesWithDriverMetadata(allEntries).then(() => {
-            allResults = applyInitialDifficultyFilter(allEntries);
+            allResults = applyInitialDifficultyFilter(includedEntries);
             displayResults(allResults);
         }).catch(() => {});
         
@@ -917,8 +920,10 @@ function rescueFiltersToStash() {
     const stash = document.getElementById('detail-filters-stash');
     if (!stash) return;
     const carFilter = document.getElementById('car-filter-ui');
+    const customizeFilter = document.getElementById('detail-customize-ui');
     const diffFilter = document.getElementById('difficulty-filter-ui');
     if (carFilter && !stash.contains(carFilter)) stash.appendChild(carFilter);
+    if (customizeFilter && !stash.contains(customizeFilter)) stash.appendChild(customizeFilter);
     if (diffFilter && !stash.contains(diffFilter)) stash.appendChild(diffFilter);
 }
 
@@ -930,8 +935,10 @@ function moveFiltersIntoSlot() {
     const slot = resultsContainer.querySelector('.detail-filters-slot');
     if (!slot) return;
     const carFilter = document.getElementById('car-filter-ui');
+    const customizeFilter = document.getElementById('detail-customize-ui');
     const diffFilter = document.getElementById('difficulty-filter-ui');
     if (carFilter) slot.appendChild(carFilter);
+    if (customizeFilter) slot.appendChild(customizeFilter);
     if (diffFilter) slot.appendChild(diffFilter);
     slot.classList.add('detail-filters-row');
 }
@@ -1463,8 +1470,24 @@ function buildCarFilter(data) {
 
         // Build category filter entries for multi-class views (e.g. "GT3 + WTCR")
         const categoryOptions = buildCategoryFilterOptions();
-        if (categoryOptions.length > 0) {
+        const groupByClass = categoryOptions.length > 0 &&
+            categoryOptions.every(opt => opt.classNames && opt.classNames.length === 1);
+        if (categoryOptions.length > 0 && !groupByClass) {
             carOptions.push(...categoryOptions);
+        }
+
+        // Customized views: list each class followed by the cars present in it
+        const carGroups = [];
+        if (groupByClass) {
+            const assigned = new Set();
+            categoryOptions.forEach(opt => {
+                const classCars = availableCars.filter(car => !assigned.has(car) && data.some(entry =>
+                    (entry.Car || entry.car) === car &&
+                    window.R3EDetailCustomizer.matchesEntryClassNames(entry, [opt.classNames[0].className])
+                ));
+                classCars.forEach(car => assigned.add(car));
+                carGroups.push({ option: opt, cars: classCars });
+            });
         }
         
         // If in combined view, find all car combinations
@@ -1476,7 +1499,7 @@ function buildCarFilter(data) {
         // Build the list with combined options inserted after their models
         const addedCombinations = new Set(); // Track which combinations we've already added
         
-        availableCars.forEach((car, index) => {
+        const pushCar = (car, index, list) => {
             // Add the car itself
             const logoUrl = (typeof R3EUtils.resolveBrandLogoPath === 'function')
                 ? R3EUtils.resolveBrandLogoPath(car)
@@ -1487,13 +1510,22 @@ function buildCarFilter(data) {
             const combo = R3EUtils.findCombinationForCar(car, carCombinations);
             if (combo && !addedCombinations.has(combo.value)) {
                 // Only add if this is the last car in the group
-                const last = R3EUtils.isLastInCarGroup(car, availableCars, index);
+                const last = R3EUtils.isLastInCarGroup(car, list, index);
                 if (last) {
                     carOptions.push({ value: combo.value, label: combo.label });
                     addedCombinations.add(combo.value);
                 }
             }
-        });
+        };
+
+        if (groupByClass) {
+            carGroups.forEach(group => {
+                carOptions.push(group.option);
+                group.cars.forEach((car, index) => pushCar(car, index, group.cars));
+            });
+        } else {
+            availableCars.forEach((car, index) => pushCar(car, index, availableCars));
+        }
         
         carFilterSelect.setOptions(carOptions);
         if (!hasRestoredDetailCarFilter) {
@@ -1522,7 +1554,9 @@ function buildCategoryFilterOptions() {
     if (!classesParam) return [];
 
     const specificClassIds = classesParam.split(',').map(id => id.trim()).filter(id => id);
-    const options = FilterOptionsService.getCategoryOptionsForClassIds(specificClassIds);
+    const options = splitPartialSuperclassOptions(
+        FilterOptionsService.getCategoryOptionsForClassIds(specificClassIds)
+    );
 
     if (options.length > 0) {
         // Store mapping for filter matching
@@ -1535,6 +1569,43 @@ function buildCategoryFilterOptions() {
     }
 
     return options;
+}
+
+/**
+ * A superclass option is only valid when every class of that superclass is selected.
+ * Otherwise it is replaced by one option per selected class.
+ */
+function splitPartialSuperclassOptions(options) {
+    const carsData = Array.isArray(window.CARS_DATA) ? window.CARS_DATA : [];
+    const totals = new Map();
+    carsData.forEach(entry => {
+        const superclass = entry.superclass;
+        const cls = String(entry.class || entry.car_class || entry.CarClass || '').trim().toLowerCase();
+        if (!superclass || !cls) return;
+        if (!totals.has(superclass)) totals.set(superclass, new Set());
+        totals.get(superclass).add(cls);
+    });
+
+    const result = [];
+    options.forEach(opt => {
+        const superclass = opt.value.substring(9);
+        const total = totals.get(superclass);
+        const selected = new Set((opt.classNames || []).map(c => String(c.className).trim().toLowerCase()));
+        if (!total || selected.size >= total.size) {
+            result.push(opt);
+            return;
+        }
+        opt.classNames.forEach(cls => {
+            const logoUrl = window.R3EUtils?.resolveCarClassLogo?.(cls.className, cls.classId) || '';
+            result.push({
+                value: `CATEGORY:${cls.className}`,
+                label: cls.className,
+                logos: logoUrl ? [logoUrl] : [],
+                classNames: [cls]
+            });
+        });
+    });
+    return result.sort((a, b) => a.label.localeCompare(b.label));
 }
 
 // ===========================================
@@ -1594,6 +1665,15 @@ function applyInitialDifficultyFilter(entries) {
     );
 }
 
+function filterByIncludedCars(entries) {
+    const includedCars = window.R3EDetailCustomizer?.parseIncludedCars(includedCarsParam) || {};
+    return window.R3EDetailCustomizer.filterEntriesByIncludedCars(
+        entries,
+        includedCars,
+        window.CAR_CLASSES_DATA
+    );
+}
+
 /**
  * Checks if entry matches difficulty filter
  * @param {Object} entry - Data entry
@@ -1618,9 +1698,9 @@ function matchesCarFilter(entry, selectedCar) {
         const categoryName = selectedCar.substring(9);
         const categoryClasses = DetailState.categoryClassNames?.get(categoryName);
         if (categoryClasses) {
-            const entryClassName = getField(entry, FIELD_NAMES.CAR_CLASS);
-            return categoryClasses.some(c =>
-                String(c.className).trim().toLowerCase() === String(entryClassName).trim().toLowerCase()
+            return window.R3EDetailCustomizer.matchesEntryClassNames(
+                entry,
+                categoryClasses.map(categoryClass => categoryClass.className)
             );
         }
         return true;
@@ -1666,6 +1746,37 @@ function filterAndDisplayResults(source = 'system') {
 // Filter Setup
 // ===========================================
 document.addEventListener('DOMContentLoaded', () => {
+    const customizeContainer = document.getElementById('detail-customize-ui');
+    if (customizeContainer && window.R3EDetailCustomizer) {
+        const classIdsByName = new Map(
+            Object.entries(window.CAR_CLASSES_DATA || {}).map(([id, name]) => [String(name).trim().toLowerCase(), String(id)])
+        );
+        let initialClassIds = [];
+        if (classesParam) {
+            initialClassIds = classesParam.split(',').map(id => id.trim()).filter(Boolean);
+        } else if (classParam) {
+            initialClassIds = [String(classParam)];
+        } else if (superclassParam && Array.isArray(window.CARS_DATA)) {
+            initialClassIds = window.CARS_DATA
+                .filter(entry => entry.superclass === superclassParam)
+                .map(entry => classIdsByName.get(String(entry.class || '').trim().toLowerCase()))
+                .filter(Boolean);
+        }
+
+        window.R3EDetailCustomizer.create({
+            container: customizeContainer,
+            carsData: window.CARS_DATA,
+            carClassesData: window.CAR_CLASSES_DATA,
+            initialClassIds,
+            initialIncludedCars: window.R3EDetailCustomizer.parseIncludedCars(includedCarsParam),
+            escapeHtml: R3EUtils.escapeHtml,
+            onApply: selection => {
+                const nextUrl = window.R3EDetailCustomizer.buildDetailUrl(window.location.href, selection);
+                window.location.assign(nextUrl);
+            }
+        });
+    }
+
     // Car filter - will be populated dynamically when data loads
     const carOptions = [{ value: '', label: 'All cars' }];
     carFilterSelect = new CustomSelect('car-filter-ui', carOptions, (value) => {

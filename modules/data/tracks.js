@@ -43,6 +43,8 @@ window.TRACKS_DATA = [
   { id: 13467, label: 'Circuit de Spa-Francorchamps - Moto' },
   { id: 13428, label: 'Circuit de Spa-Francorchamps 1995 - Grand Prix' },
   { id: 13652, label: 'Circuit de Spa-Francorchamps 1995 - Endurance' },
+  { id: 13948, label: 'Circuit Dijon-Prenois - Grand Prix' },
+  { id: 14256, label: 'Circuit Dijon-Prenois - Short' },
   { id: 10392, label: 'Circuit Paul Armagnac - Caupenne Circuit', aliases: ['Nogaro'] },
   { id: 10258, label: 'Circuit Paul Armagnac - Club Circuit', aliases: ['Nogaro'] },
   { id: 9659, label: 'Circuit Paul Armagnac - Grand Prix Circuit', aliases: ['Nogaro'] },
@@ -309,6 +311,14 @@ window.TRACKS_META = Object.fromEntries([
     opened: "1995–2003",
     racedHere: "World Challenge for Endurance Drivers, DRM, World Sportscar Championship, ETCC and 7 more",
     description: "Spa-Francorchamps as it was raced from 1995 to 2003: 6.968 km, 19 turns and the original Bus Stop chicane. The Bus Stop was reprofiled in 2004, then moved towards Blanchimont in 2007 to make room for a new pit lane and a longer start-finish straight. This is the track before those changes. Eau Rouge, Raidillon, Pouhon and Blanchimont are where you know them, with just over 100 m of height difference around the lap. The change comes at the end of the lap: through Blanchimont, hard on the brakes for the old Bus Stop, then a short run past the old pits to La Source. Grand Prix and Endurance layouts are included, and the Endurance layout takes grids of up to 99 cars."
+  }],
+  [[13948, 14256], {
+    url: 'https://game.raceroomracing.com/store/tracks/circuit-dijon-prenois/circuit-dijon-prenois/9656',
+    location: "Prenois, France",
+    trackType: "Permanent Circuit",
+    opened: "1972",
+    racedHere: "World Sportscar Championship, Championnat de France de Supertourisme, BMW M1 Procar Championship, WTCC and 12 more",
+    description: "Dijon-Prenois lies in the hills of Burgundy, near Dijon. It opened in May 1972 and was lengthened to its current 3.801 km for the 1977 French Grand Prix. Formula One raced here six times: the French Grand Prix in 1974, 1977, 1979, 1981 and 1984, and the Swiss Grand Prix in 1982. In 1979 Jean-Pierre Jabouille gave Renault the first Formula One win for a turbocharged engine, while Gilles Villeneuve and René Arnoux fought wheel to wheel for second place. Today it hosts the French FFSA GT Championship. The lap is fast and flowing: 12 turns, about 30 m of height change, run clockwise."
   }],
   [[10782, 11090], {
     url: 'https://game.raceroomracing.com/store/tracks/circuit-zandvoort/modern/10781',

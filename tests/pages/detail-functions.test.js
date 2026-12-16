@@ -118,6 +118,13 @@ describe('splitTrackAndLayout', () => {
 });
 
 describe('detail title formatting', () => {
+    it('shows the Renault Clio Cup name for its leaderboard class ID', () => {
+        loadBrowserScript('modules/data/car-classes.js');
+        window.setDetailTitles({}, '13948', '14240');
+
+        expect(document.querySelector('#detail-class .detail-class-name').textContent).toBe('Renault Clio Cup');
+    });
+
     it('resolves track layout and class name from existing metadata', () => {
         window.TRACKS_DATA = [{ id: 6140, label: 'Falkenberg Motorbana - Grand Prix' }];
         window.getCarClassName = id => ({ '5726': 'Audi Sport TT Cup 2016' }[String(id)] || String(id));

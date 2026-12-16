@@ -5095,6 +5095,33 @@
     ]
   },
   {
+    "class": "Renault Clio Cup",
+    "logo": "https://game.raceroomracing.com/cdn/apex-production/CarClass:14240:small.webp?v=aa68648f83867e73",
+    "cars": [
+      {
+        "car_class": "Renault Clio Cup",
+        "car": "Renault Clio Cup",
+        "wheel_cat": "round",
+        "transmission_cat": "sequential",
+        "year": "2024",
+        "power": "200hp",
+        "weight": "1120kg*",
+        "engine": "1.3L Inline-4 · front-mounted",
+        "TC": "",
+        "ABS": "true",
+        "LC": "",
+        "drive": "FWD",
+        "country": "France",
+        "link": "https://game.raceroomracing.com/store/cars/renault-clio-cup/renault-clio-cup/14164",
+        "description": "The fifth-generation Clio Cup in its 2024 facelift form, as raced in the 2026 Clio Cup Series. A 1.3-litre turbocharged four drives the front wheels through a sequential gearbox. The 2026 Clio Cup Series runs seven events across Europe, most of them alongside the Ultimate Cup Series. The liveries come from its teams, among them GPA Racing, Rangoni Corse, Milan Compétition, GM Sport, Stucki Motorsport and Westbourne Motorsport. David Pouget and GPA Racing took the 2025 titles. In RaceRoom the Clio has a class of its own.",
+        "thumbnail": "https://game.raceroomracing.com/cdn/apex-production/Livery:14242:small.webp?v=6b2959b8826ed99f",
+        "gears": "5",
+        "difficulty": "Very easy",
+        "downforce": "Low"
+      }
+    ]
+  },
+  {
     "class": "Safety Car",
     "logo": "https://prod.r3eassets.com/assets/content/carclass/safety-cars-10743-image-small.png",
     "cars": [
@@ -5339,6 +5366,27 @@
         "thumbnail": "https://prod.r3eassets.com/assets/content/carlivery/mugen-honda-1-11541-image-small.png",
         "gears": "6",
         "difficulty": "moderate",
+        "downforce": "Low"
+      },
+      {
+        "car_class": "Super Touring",
+        "car": "Katsura ST2000",
+        "wheel_cat": "round",
+        "transmission_cat": "sequential",
+        "year": "1999",
+        "power": "294hp",
+        "weight": "1055kg*",
+        "engine": "2.0L Inline-4 · front-mounted",
+        "TC": "",
+        "ABS": "",
+        "LC": "",
+        "drive": "FWD",
+        "country": "Japan",
+        "link": "https://game.raceroomracing.com/store/cars/super-touring/katsura-st2000/14155",
+        "description": "A front-wheel-drive saloon built in 1999 to the two-litre Super Touring rules. A naturally aspirated 2.0-litre four drives the front wheels through a six-speed sequential gearbox, and the steering wheel is on the right. In RaceRoom it makes 294 bhp and weighs 1,055 kg with the driver. Its liveries come from the British Touring Car Championship of 1997 to 1999 and the German STW of 1998. In RaceRoom it races in the Super Touring class with the Alfa Romeo 156, Audi A4, BMW 320i, Ford Mondeo, Honda Accord, Opel Vectra, Peugeot 406, Renault Laguna, Volvo 850 and Volvo S40.",
+        "thumbnail": "https://game.raceroomracing.com/cdn/apex-production/Livery:14160:small.webp?v=95d09599c4651ecb",
+        "gears": "6",
+        "difficulty": "Moderate",
         "downforce": "Low"
       },
       {

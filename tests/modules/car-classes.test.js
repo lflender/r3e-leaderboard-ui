@@ -39,4 +39,10 @@ describe('CAR_CLASSES_DATA', () => {
         const hasGtr = values.some(v => v.includes('GTR') || v.toLowerCase().includes('gtr'));
         expect(hasGt3 || hasGtr).toBe(true);
     });
+
+    it('resolves Renault Clio Cup using its class ID rather than its car ID', () => {
+        expect(window.getCarClassName('14240')).toBe('Renault Clio Cup');
+        expect(window.getCarClassId('Renault Clio Cup')).toBe('14240');
+        expect(window.getCarClassName('14164')).toBe('14164');
+    });
 });

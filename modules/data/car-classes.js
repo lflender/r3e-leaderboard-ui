@@ -19,6 +19,9 @@ window.CAR_CLASSES_DATA = {
     // Alpine Cup
     "13397": "Alpine A110 Cup",
 
+    // Renault Clio Cup
+    "14240": "Renault Clio Cup",
+
     // Audi Cup
     "4680": "Audi Sport TT Cup 2015",
     "5726": "Audi Sport TT Cup 2016",
@@ -115,7 +118,6 @@ window.CAR_CLASSES_DATA = {
     // Various
     "1711": "Drift",
     "1685": "Hillclimb Icons",
-    "4813": "NSU TTS Cup",
     "9989": "Truck Racing",
     
     // Electric

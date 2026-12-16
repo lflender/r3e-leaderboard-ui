@@ -182,7 +182,9 @@
         '13533': 'images/tracks/VenueLogo_13761_on_dark_small.webp',
         '8327': 'images/tracks/VenueLogo_13799_on_dark_small.webp',
         '8075': 'images/tracks/VenueLogo_13799_on_dark_small.webp',
-        '3464': 'images/tracks/VenueLogo_13776_on_dark_small.webp'
+        '3464': 'images/tracks/VenueLogo_13776_on_dark_small.webp',
+        '13948': 'images/tracks/VenueLogo_14239_on_dark_small.webp',
+        '14256': 'images/tracks/VenueLogo_14239_on_dark_small.webp'
     });
 
     function resolveTrackLogoById(trackId) {

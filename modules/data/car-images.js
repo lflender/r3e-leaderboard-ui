@@ -2884,6 +2884,31 @@ window.CAR_IMAGES_BY_LINK = {
     "https://prod.r3eassets.com/assets/content/carlivery/ah-racing-588-5283-image-big.png",
     "https://prod.r3eassets.com/assets/content/carlivery/ah-racing-606-5284-image-big.png"
   ],
+  "https://game.raceroomracing.com/store/cars/renault-clio-cup/renault-clio-cup/14164": [
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14242:full.webp?v=6b2959b8826ed99f",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14226:full.webp?v=383930043c77b447",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14227:full.webp?v=18e8a1765304ce6d",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14228:full.webp?v=89b76c5dcb43ffd5",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14229:full.webp?v=fd838c0093eb2683",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14230:full.webp?v=7fed0dfe78bba7a5",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14231:full.webp?v=d52fc0497a0efc87",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14232:full.webp?v=84380230962e4d59",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14233:full.webp?v=2337db8f8e48511b",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14234:full.webp?v=4679be67b8f74c8d",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14235:full.webp?v=4224bc5c97781ce5",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14236:full.webp?v=d01a93f578ed2b6d",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14237:full.webp?v=1a38ea1e9d82eaa5",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14238:full.webp?v=d83d7690e0d89833",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14243:full.webp?v=92fcd7db73583f6b",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14244:full.webp?v=7540b1cec5008b93",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14245:full.webp?v=e717be889d47b307",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14246:full.webp?v=7310e1813c74a6ed",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14251:full.webp?v=a369a0a39b80b551",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14257:full.webp?v=88b0312959bba313",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14258:full.webp?v=2d917be09d8fcc63",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14259:full.webp?v=2d84ffcae2c2863d",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14265:full.webp?v=d06e76d98a615719"
+  ],
   "https://game.raceroom.com/store/cars/safety-cars/cupra/sc-cupra-tcr": [
     "https://prod.r3eassets.com/assets/content/carlivery/dtm-2024-1-10723-image-big.png"
   ],
@@ -2988,6 +3013,13 @@ window.CAR_IMAGES_BY_LINK = {
     "https://prod.r3eassets.com/assets/content/carlivery/dc-cook-motorsport-22-12057-image-big.png",
     "https://prod.r3eassets.com/assets/content/carlivery/rock-it-cargo-29-12022-image-big.png",
     "https://prod.r3eassets.com/assets/content/carlivery/team-honda-sport-50-11292-image-big.png"
+  ],
+  "https://game.raceroomracing.com/store/cars/super-touring/katsura-st2000/14155": [
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14160:full.webp?v=95d09599c4651ecb",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14168:full.webp?v=62fd6f53107a6937",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14169:full.webp?v=fe3848238f7d8727",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14170:full.webp?v=88322fe19b62310b",
+    "https://game.raceroomracing.com/cdn/apex-production/Livery:14171:full.webp?v=4eeb30e323d17b25"
   ],
   "https://game.raceroom.com/en/store/cars/super-touring/opel/opel-vectra-super-touring": [
     "https://prod.r3eassets.com/assets/content/carlivery/opel-team-holzer-3-13067-image-big.png",

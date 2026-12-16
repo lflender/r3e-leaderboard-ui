@@ -180,6 +180,23 @@ describe('FilterOptionsService', () => {
             });
         });
 
+        test('includes Dijon with its logo and both selectable layouts', () => {
+            loadBrowserScript('modules/data/tracks.js');
+            loadBrowserScript('modules/data/track-images.js');
+
+            const option = window.FilterOptionsService.getTrackOptions().find(track => track.value === '13948');
+            expect(option).toMatchObject({
+                label: 'Circuit Dijon-Prenois',
+                logoUrl: 'images/tracks/VenueLogo_14239_on_dark_small.webp'
+            });
+            expect(window.R3ETrackUtils.getTrackLayoutOptionsForFilterValue(option.value)).toEqual([
+                { value: '13948', label: 'Grand Prix' },
+                { value: '14256', label: 'Short' }
+            ]);
+            expect(window.R3ETrackUtils.getTrackIdsForFilterValue(option.value)).toEqual(['13948', '14256']);
+            expect(window.R3ETrackImages.resolveTrackLogoById('14256')).toBe(option.logoUrl);
+        });
+
         test('merges aliases from all layouts without changing the first layout value', () => {
             window.TRACKS_DATA = [
                 { id: 10, label: 'Example - Grand Prix', aliases: ['First'] },

@@ -142,6 +142,7 @@ describe('detail filter dropdown coordination', () => {
     beforeAll(() => {
         window.R3EUtils = { escapeHtml: value => String(value ?? '') };
         window.matchMedia = vi.fn().mockReturnValue({ matches: false });
+        loadBrowserScript('modules/clear-control.js');
         loadBrowserScript('modules/custom-select.js');
         loadBrowserScript('modules/difficulty-filter.js');
     });

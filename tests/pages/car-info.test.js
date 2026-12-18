@@ -328,7 +328,7 @@ describe('car-info integration', () => {
         expect(restoredGt4Header.classList.contains('collapsed')).toBe(true);
     });
 
-    it('does not automatically expand groups for a multi-class filter', async () => {
+    it('temporarily expands every class in a category filter and restores the previous state', async () => {
         window.CARS_DATA = [
             {
                 class: 'GT3',
@@ -341,13 +341,57 @@ describe('car-info integration', () => {
                 cars: [{ car: 'Audi R8 LMS GT4', car_class: 'GT4', wheel_cat: 'GT', transmission_cat: 'Paddles' }]
             }
         ];
+        window.PageFilterState.write('cars', 'expandedClassGroups', ['class-gt3']);
 
         loadBrowserScript('modules/pages/car-info.js');
         await new Promise(resolve => setTimeout(resolve, 0));
 
         window.customSelects['class-filter-ui-cars'].onChange('superclass:GT');
         expect(Array.from(document.querySelectorAll('.driver-group-header'))
-            .every(header => header.classList.contains('collapsed'))).toBe(true);
+            .every(header => !header.classList.contains('collapsed'))).toBe(true);
+        expect(Array.from(document.querySelectorAll('tr.driver-data-row'))
+            .every(row => row.style.display !== 'none')).toBe(true);
+        document.getElementById('cars-fold-all').click();
+        window.customSelects['class-filter-ui-cars'].onChange('');
+        expect(document.querySelector('[data-group="class-gt3"]').classList.contains('collapsed')).toBe(false);
+        expect(document.querySelector('[data-group="class-gt4"]').classList.contains('collapsed')).toBe(true);
+        expect(window.PageFilterState.read('cars').expandedClassGroups).toEqual(['class-gt3']);
+    });
+
+    it('temporarily expands search results and restores the previous state after all filters clear', async () => {
+        window.CARS_DATA = [
+            { class: 'GT3', superclass: 'GT', cars: [{ car: 'BMW M4', wheel_cat: 'GT' }] },
+            { class: 'GT4', superclass: 'GT', cars: [{ car: 'BMW M2', wheel_cat: 'GT' }] },
+            { class: 'Touring', cars: [{ car: 'Audi RS3', wheel_cat: 'GT' }] }
+        ];
+        window.PageFilterState.write('cars', 'expandedClassGroups', ['class-touring']);
+        loadBrowserScript('modules/pages/car-info.js');
+        await new Promise(resolve => setTimeout(resolve, 0));
+
+        vi.useFakeTimers();
+        try {
+            const search = document.getElementById('cars-search');
+            search.value = 'BMW';
+            search.dispatchEvent(new Event('input', { bubbles: true }));
+            vi.advanceTimersByTime(300);
+            expect(document.querySelectorAll('.driver-group-header')).toHaveLength(2);
+            expect(Array.from(document.querySelectorAll('tr.driver-data-row'))
+                .every(row => row.style.display !== 'none')).toBe(true);
+            document.getElementById('cars-fold-all').click();
+
+            window.customSelects['class-filter-ui-cars'].onChange('superclass:GT');
+            search.value = '';
+            search.dispatchEvent(new Event('input', { bubbles: true }));
+            expect(Array.from(document.querySelectorAll('.driver-group-header'))
+                .every(header => !header.classList.contains('collapsed'))).toBe(true);
+            window.customSelects['class-filter-ui-cars'].onChange('');
+            expect(document.querySelector('[data-group="class-gt3"]').classList.contains('collapsed')).toBe(true);
+            expect(document.querySelector('[data-group="class-gt4"]').classList.contains('collapsed')).toBe(true);
+            expect(document.querySelector('[data-group="class-touring"]').classList.contains('collapsed')).toBe(false);
+            expect(window.PageFilterState.read('cars').expandedClassGroups).toEqual(['class-touring']);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it('filters cars by their canonical class when car class labels are normalized', async () => {

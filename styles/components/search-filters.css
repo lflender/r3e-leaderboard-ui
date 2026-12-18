@@ -138,6 +138,30 @@
 .custom-select__clear[hidden] {
     display: none;
 }
+.search-field {
+    position: relative;
+    min-width: 0;
+}
+.search-field > input {
+    box-sizing: border-box;
+    width: 100%;
+    padding-right: 2.4rem;
+}
+.search-field > input:placeholder-shown + .custom-select__clear {
+    display: none;
+}
+.search-field > input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}
+.search-field > input::-ms-clear {
+    display: none;
+}
+.search-field--main {
+    flex: 0 1 calc((100% - 2rem) / 3);
+    min-width: 260px;
+    max-width: 420px;
+}
 .custom-select__menu {
     position: absolute;
     left: 0;
@@ -326,10 +350,13 @@ html.show-track-aliases .custom-select__option--alias-visible .custom-select__tr
         font-size: 0.9rem;
     }
 
-    .search-input {
+    .search-field--main {
         min-width: 0;
         flex: 1 1 auto;
         max-width: none;
+    }
+
+    .search-input {
         padding: 0.6rem 0.75rem;
         font-size: 0.9rem;
     }

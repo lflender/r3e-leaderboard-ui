@@ -33,7 +33,7 @@
     <script src="modules/analytics.js?v=9" defer></script>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     
-    <link rel="stylesheet" href="styles/style.css?v=318">
+    <link rel="stylesheet" href="styles/style.css?v=321">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css"/>
     <!-- Site Icons -->
     <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png?v=3">
@@ -66,6 +66,7 @@
         <div class="tab-content">
             <div id="teams-panel" class="tab-panel is-active">
                 <div class="search-container">
+                    <div class="search-field search-field--main" data-clearable-search>
                     <input 
                         type="text" 
                         id="team-search" 
@@ -74,6 +75,7 @@
                         autocomplete="off"
                         autofocus
                     >
+                    </div>
                 </div>
                 <div id="results-container"></div>
             </div>
@@ -92,6 +94,7 @@
     <script src="modules/loaders/header-loader.js?v=2" defer></script>
     
     <!-- Core modules -->
+    <script src="modules/clear-control.js?v=1" defer></script>
     <script src="modules/data/country-mappings.js?v=8" defer></script>
     <script src="modules/compressed-json-helper.js?v=2" defer></script>
     <script src="modules/time-helper.js?v=9" defer></script>

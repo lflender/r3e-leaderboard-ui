@@ -116,7 +116,7 @@
     transition: color 0.15s, background 0.15s, border-color 0.15s;
 }
 
-.challenge-granularity-btn:hover {
+.challenge-granularity-btn:hover:not(:disabled) {
     color: var(--color-text-primary);
     background: var(--color-white-alpha-4);
 }
@@ -125,6 +125,11 @@
     color: var(--color-white);
     background: var(--color-primary-hover);
     border-color: var(--color-primary);
+}
+
+.challenge-granularity-btn:disabled {
+    cursor: default;
+    opacity: 0.6;
 }
 
 /* Group categories checkbox — extends shared .combine-checkbox-label */

@@ -15,6 +15,9 @@ This repository uses separate skill files to keep the agent context smaller and 
 - `skills/architecture-reuse.md`
 - `skills/data-fetching-io.md`
 - `skills/responsive-table-fixes.md`
+- `skills/add-car.md`
+- `skills/add-car-class.md`
+- `skills/add-track.md`
 
 ## Required pre-edit checklist
 

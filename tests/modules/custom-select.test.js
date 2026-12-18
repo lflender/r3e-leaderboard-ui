@@ -12,6 +12,7 @@ describe('CustomSelect', () => {
                 .replace(/'/g, '&#39;')
         };
         window.matchMedia = vi.fn().mockReturnValue({ matches: true });
+        loadBrowserScript('modules/clear-control.js');
         loadBrowserScript('modules/custom-select.js');
     });
 
@@ -87,6 +88,44 @@ describe('CustomSelect', () => {
         expect(select.toggle.textContent).toContain('▾');
         expect(select.isOpen()).toBe(false);
         expect(onChange).toHaveBeenLastCalledWith('', { source: 'user' });
+    });
+
+    test('search clear control clears the input, emits input, and returns focus', () => {
+        document.body.innerHTML = '<div class="search-field"><input placeholder="Search cars"></div>';
+        const root = document.querySelector('.search-field');
+        const input = root.querySelector('input');
+        const onInput = vi.fn();
+        input.addEventListener('input', onInput);
+        input.value = 'BMW';
+        const button = window.ClearControl.attachSearch(root);
+
+        button.click();
+
+        expect(input.value).toBe('');
+        expect(onInput).toHaveBeenCalledOnce();
+        expect(document.activeElement).toBe(input);
+        expect(button.getAttribute('aria-label')).toBe('Clear Search cars');
+    });
+
+    test('dropdown search clear restores options without clearing the selected filter', () => {
+        const select = new window.CustomSelect('test-select', [
+            { value: '', label: 'All classes' },
+            { value: 'gt3', label: 'GT3' },
+            { value: 'tcr', label: 'TCR' }
+        ]);
+        select.setValue('gt3');
+        select.open();
+        select.searchInput.value = 'tcr';
+        select.searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+        expect(select.menu.querySelector('[data-value="gt3"]').hidden).toBe(true);
+
+        select.searchInput.parentElement.querySelector('.custom-select__clear').click();
+
+        expect(select.searchInput.value).toBe('');
+        expect(select.menu.querySelector('[data-value="gt3"]').hidden).toBe(false);
+        expect(select.getValue()).toBe('gt3');
+        expect(select.isOpen()).toBe(true);
+        expect(select.uiState.searchQuery).toBe('');
     });
 
     test('clicking the rest of the toggle still opens the selected filter', () => {

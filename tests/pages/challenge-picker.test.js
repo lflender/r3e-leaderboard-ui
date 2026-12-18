@@ -11,6 +11,7 @@ describe('ChallengePicker page', () => {
     beforeAll(() => {
         window.R3EAnalytics = { track: vi.fn() };
         window.R3EUtils = { escapeHtml: (v) => String(v ?? '') };
+        loadBrowserScript('modules/clear-control.js');
         loadBrowserScript('modules/custom-select.js');
         window.FlagHelper = { countryToFlag: country => country ? `<span class="flag">${country}</span>` : '' };
         window.CarRatings = { buildCarId: () => 'car-id', get: () => 3 };
@@ -670,6 +671,69 @@ describe('ChallengePicker page', () => {
         const pickBtn = document.getElementById('challenge-pick-btn');
         expect(pickBtn.classList.contains('challenge-pick-btn--locked')).toBe(true);
         expect(sessionStorage.getItem('challenge-hardcore-until')).toBeTruthy();
+    });
+
+    test('hardcore locks both toggles immediately when car and layout are selected', () => {
+        const carButtons = document.querySelectorAll('#challenge-car-picker .challenge-granularity-btn');
+        const trackButtons = document.querySelectorAll('#challenge-track-picker .challenge-granularity-btn');
+        carButtons[1].click();
+        trackButtons[1].click();
+        const hardcoreCb = document.getElementById('challenge-hardcore-cb');
+        hardcoreCb.checked = true;
+        hardcoreCb.dispatchEvent(new Event('change', { bubbles: true }));
+        document.getElementById('challenge-pick-btn').click();
+
+        expect([...carButtons, ...trackButtons].every(btn => btn.disabled)).toBe(true);
+        carButtons[0].click();
+        trackButtons[0].click();
+        expect(carButtons[1].getAttribute('aria-checked')).toBe('true');
+        expect(trackButtons[1].getAttribute('aria-checked')).toBe('true');
+    });
+
+    test('hardcore allows one refinement per toggle, including after reload', () => {
+        const hardcoreCb = document.getElementById('challenge-hardcore-cb');
+        hardcoreCb.checked = true;
+        hardcoreCb.dispatchEvent(new Event('change', { bubbles: true }));
+        document.getElementById('challenge-pick-btn').click();
+
+        document.body.innerHTML = document.body.innerHTML;
+        window.ChallengePicker.init();
+        let carButtons = document.querySelectorAll('#challenge-car-picker .challenge-granularity-btn');
+        let trackButtons = document.querySelectorAll('#challenge-track-picker .challenge-granularity-btn');
+        expect([...carButtons, ...trackButtons].every(btn => !btn.disabled)).toBe(true);
+
+        carButtons[1].click();
+        expect(document.getElementById('challenge-car-result').innerHTML).toContain('car-tile-image');
+        expect([...carButtons].every(btn => btn.disabled)).toBe(true);
+        expect([...trackButtons].every(btn => !btn.disabled)).toBe(true);
+        trackButtons[1].click();
+        expect(document.getElementById('challenge-track-result').innerHTML).toContain('challenge-result-layout');
+        expect([...trackButtons].every(btn => btn.disabled)).toBe(true);
+
+        document.body.innerHTML = document.body.innerHTML;
+        window.ChallengePicker.init();
+        carButtons = document.querySelectorAll('#challenge-car-picker .challenge-granularity-btn');
+        trackButtons = document.querySelectorAll('#challenge-track-picker .challenge-granularity-btn');
+        expect([...carButtons, ...trackButtons].every(btn => btn.disabled)).toBe(true);
+        expect(document.getElementById('challenge-car-result').innerHTML).toContain('car-tile-image');
+        expect(document.getElementById('challenge-track-result').innerHTML).toContain('challenge-result-layout');
+    });
+
+    test('granularity toggles unlock when the hardcore timer expires', () => {
+        vi.useFakeTimers();
+        try {
+            document.querySelector('#challenge-car-picker [data-granularity="car"]').click();
+            document.querySelector('#challenge-track-picker [data-granularity="layout"]').click();
+            const hardcoreCb = document.getElementById('challenge-hardcore-cb');
+            hardcoreCb.checked = true;
+            hardcoreCb.dispatchEvent(new Event('change', { bubbles: true }));
+            document.getElementById('challenge-pick-btn').click();
+            vi.advanceTimersByTime(15 * 60 * 1000);
+            const buttons = document.querySelectorAll('.challenge-granularity-btn');
+            expect([...buttons].every(btn => !btn.disabled)).toBe(true);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     test('hardcore lock restores saved pick result on re-init', () => {

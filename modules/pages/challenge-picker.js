@@ -606,8 +606,22 @@
         ssSet('hardcore-until', until);
         ssSet('hardcore-car-html', carResult.innerHTML);
         ssSet('hardcore-track-html', trackResult.innerHTML);
+        ssSet('hardcore-car-class-html', carClassHtml);
+        ssSet('hardcore-car-detail-html', carDetailHtml);
+        ssSet('hardcore-track-base-html', trackBaseHtml);
+        ssSet('hardcore-track-layout-html', trackLayoutHtml);
         ssSet('hardcore-mode', currentMode);
         applyHardcoreLockUI();
+    }
+
+    function updateGranularityLockUI() {
+        const locked = isHardcoreLocked();
+        carGranularityButtons.forEach(btn => {
+            btn.disabled = locked && (carGranularity === GRANULARITY_CAR || !carDetailHtml);
+        });
+        trackGranularityButtons.forEach(btn => {
+            btn.disabled = locked && (trackGranularity === GRANULARITY_LAYOUT || !trackLayoutHtml);
+        });
     }
 
     function applyHardcoreLockUI() {
@@ -615,6 +629,7 @@
         if (repickCarBtn) repickCarBtn.disabled = true;
         if (repickTrackBtn) repickTrackBtn.disabled = true;
         if (hardcoreCb) hardcoreCb.disabled = true;
+        updateGranularityLockUI();
 
         const remaining = hardcoreRemainingMs();
         if (remaining > 0) {
@@ -638,6 +653,10 @@
         ssRemove('hardcore-until');
         ssRemove('hardcore-car-html');
         ssRemove('hardcore-track-html');
+        ssRemove('hardcore-car-class-html');
+        ssRemove('hardcore-car-detail-html');
+        ssRemove('hardcore-track-base-html');
+        ssRemove('hardcore-track-layout-html');
         ssRemove('hardcore-mode');
         pickBtn.classList.remove('challenge-pick-btn--locked', 'challenge-pick-btn--hardcore');
         pickBtn.textContent = 'Pick!';
@@ -647,6 +666,7 @@
         }
         if (hardcoreLabel) hardcoreLabel.classList.remove('is-active');
         hardcoreMode = false;
+        updateGranularityLockUI();
         updateRepickButtons();
     }
 
@@ -655,6 +675,10 @@
         const savedMode = ssGet('hardcore-mode') || MODE_BOTH;
         const savedCarHtml = ssGet('hardcore-car-html') || '';
         const savedTrackHtml = ssGet('hardcore-track-html') || '';
+        carClassHtml = ssGet('hardcore-car-class-html') || '';
+        carDetailHtml = ssGet('hardcore-car-detail-html') || '';
+        trackBaseHtml = ssGet('hardcore-track-base-html') || '';
+        trackLayoutHtml = ssGet('hardcore-track-layout-html') || '';
 
         currentMode = savedMode;
         // Activate the matching mode button
@@ -1419,19 +1443,29 @@
 
         carGranularityButtons.forEach(btn => {
             btn.addEventListener('click', () => {
+                if (btn.disabled) return;
                 const newGranularity = btn.dataset.granularity;
                 activateButton(carGranularityButtons, btn);
                 refineCarGranularity(newGranularity);
                 ssSet('car-gran', carGranularity);
+                if (isHardcoreLocked()) {
+                    ssSet('hardcore-car-html', carResult.innerHTML);
+                    updateGranularityLockUI();
+                }
             });
         });
 
         trackGranularityButtons.forEach(btn => {
             btn.addEventListener('click', () => {
+                if (btn.disabled) return;
                 const newGranularity = btn.dataset.granularity;
                 activateButton(trackGranularityButtons, btn);
                 refineTrackGranularity(newGranularity);
                 ssSet('track-gran', trackGranularity);
+                if (isHardcoreLocked()) {
+                    ssSet('hardcore-track-html', trackResult.innerHTML);
+                    updateGranularityLockUI();
+                }
             });
         });
 

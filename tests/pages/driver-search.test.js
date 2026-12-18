@@ -157,6 +157,24 @@ describe('driver-search integration', () => {
         expect(results.innerHTML).toBe('');
     });
 
+    it('does not restore results from an in-flight search after the input is cleared', async () => {
+        let resolveSearch;
+        window.dataService.searchDriver.mockImplementationOnce(() => new Promise(resolve => {
+            resolveSearch = resolve;
+        }));
+        const ds = new window.driverSearch.constructor();
+        const search = ds.searchDriver('Alice');
+        await vi.waitFor(() => expect(resolveSearch).toBeTypeOf('function'));
+
+        const input = document.getElementById('driver-search');
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        resolveSearch([]);
+        await search;
+
+        expect(document.getElementById('results-container').innerHTML).toBe('');
+    });
+
     it('enter key triggers immediate search and URL update', async () => {
         const ds = new window.driverSearch.constructor();
         const input = document.getElementById('driver-search');

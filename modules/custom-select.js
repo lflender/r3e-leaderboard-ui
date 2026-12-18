@@ -56,19 +56,7 @@ class CustomSelect {
     static createClearButton(root, onClear) {
         const filterLabel = (root.getAttribute('aria-label') || 'filter')
             .replace(/^Filter by\s+/i, '');
-        const clearButton = document.createElement('button');
-        clearButton.type = 'button';
-        clearButton.className = 'custom-select__clear';
-        clearButton.setAttribute('aria-label', `Clear ${filterLabel}`);
-        clearButton.textContent = '×';
-        clearButton.hidden = true;
-        clearButton.addEventListener('click', (event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            onClear();
-        });
-        root.appendChild(clearButton);
-        return clearButton;
+        return ClearControl.createButton(root, `Clear ${filterLabel}`, onClear);
     }
     
     /**
@@ -113,7 +101,7 @@ class CustomSelect {
     buildMenu() {
         const searchHtml = this.searchable
             ? `<div class="custom-select__search-wrap">
-            <input class="custom-select__search" type="search" placeholder="Search…" autocomplete="off" aria-label="Filter options">
+            <div class="search-field"><input class="custom-select__search" type="search" placeholder="Search…" autocomplete="off" aria-label="Filter options"></div>
         </div>
         <div class="custom-select__no-results" hidden>No results</div>`
             : '';
@@ -140,6 +128,7 @@ class CustomSelect {
 
         this.menu.innerHTML = searchHtml + `<div class="custom-select__options-list">${optionsHtml}</div>`;
         this.searchInput = this.searchable ? this.menu.querySelector('.custom-select__search') : null;
+        if (this.searchInput) ClearControl.attachSearch(this.searchInput.parentElement);
         this.noResults = this.searchable ? this.menu.querySelector('.custom-select__no-results') : null;
         this.optionsList = this.menu.querySelector('.custom-select__options-list');
     }

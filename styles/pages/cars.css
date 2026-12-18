@@ -41,17 +41,24 @@
     margin-bottom: 2rem;
 }
 
-#cars-search {
+.cars-search-field {
     order: 2;
     flex: 0 1 240px;
     min-width: 220px;
     max-width: 300px;
+}
+
+#cars-search {
     padding: 0.55rem 0.75rem;
     border: 2px solid var(--color-border);
     border-radius: var(--radius-md);
     background-color: var(--color-surface);
     color: var(--color-text-primary);
     font-size: max(0.95rem, 16px);
+}
+
+.search-field > #cars-search {
+    padding-right: 2.4rem;
 }
 
 #cars-search:focus {
@@ -868,11 +875,14 @@
         box-sizing: border-box;
     }
 
-    #cars-search {
+    .cars-search-field {
         order: 1;
         flex: 1 1 auto;
         min-width: 0;
         max-width: none;
+    }
+
+    #cars-search {
         padding: 0.6rem 0.75rem;
         font-size: 0.9rem;
     }
@@ -990,7 +1000,7 @@
         margin-bottom: -0.2rem;
     }
 
-    #cars-search {
+    .cars-search-field {
         flex: 1 1 auto;
         min-width: 0;
         max-width: none;

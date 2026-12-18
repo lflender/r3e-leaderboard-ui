@@ -140,7 +140,7 @@
   }
 
   function saveExpandedClassGroups() {
-    if (classFilter && !classFilter.startsWith('superclass:')) return;
+    if (classFilter || searchFilter) return;
 
     tableContainer.querySelectorAll('.driver-group-header').forEach(header => {
       if (header.classList.contains('collapsed')) {
@@ -211,14 +211,15 @@
 
   function applySearchTerm(nextValue, source) {
     const trimmed = (nextValue || '').trim();
+    saveExpandedClassGroups();
     if (trimmed.length === 0 || trimmed.length < minSearchLength) {
       searchFilter = '';
-      renderResults();
+      renderResults({ skipExpandedClassGroupSave: true });
       return;
     }
 
     searchFilter = trimmed.toLowerCase();
-    const stats = renderResults();
+    const stats = renderResults({ skipExpandedClassGroupSave: true });
     trackCarSearched(trimmed, source, stats);
   }
 
@@ -591,7 +592,7 @@
       '</tr></thead><tbody>';
 
     const isSuperclassFilter = classFilter && classFilter.startsWith('superclass:');
-    const isSingleClassFilter = classFilter && !isSuperclassFilter;
+    const expandFilteredClasses = !!(classFilter || searchFilter);
     const superclassClasses = new Set();
     if (isSuperclassFilter) {
       const superclassName = classFilter.replace('superclass:', '');
@@ -683,7 +684,7 @@
       '<button type="button" class="cars-table-toolbar-btn" id="cars-unfold-all" title="Expand all classes">Expand all</button>' +
       '</div>' + html + '</div>';
     tableContainer.querySelectorAll('.driver-group-header').forEach(function(header) {
-      if (!expandedClassGroups.has(header.dataset.group) && !isSingleClassFilter) {
+      if (!expandedClassGroups.has(header.dataset.group) && !expandFilteredClasses) {
         header.classList.add('collapsed');
         tableContainer.querySelectorAll(`tr.${header.dataset.group}`).forEach(function(row) {
           row.style.display = 'none';

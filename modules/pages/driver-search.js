@@ -314,6 +314,7 @@ class DriverSearch {
         // Live search as user types (with debounce)
         this.elements.driverSearch.addEventListener('input', (e) => {
             const searchTerm = e.target.value.trim();
+            this.currentSearchId++;
             
             // Clear previous timer
             if (this.searchDebounceTimer) {
@@ -437,7 +438,7 @@ class DriverSearch {
         if (driver && this.elements.driverSearch) {
             this.elements.driverSearch.value = driver;
             this._searchSource = 'url';
-            setTimeout(() => { this.searchDriver(driver); }, 50);
+            this.searchDebounceTimer = setTimeout(() => { this.searchDriver(driver); }, 50);
         }
     }
 
@@ -503,6 +504,7 @@ class DriverSearch {
                 });
             }
         } catch (error) {
+            if (searchId !== this.currentSearchId) return;
             console.error('Search error:', error);
             this.displayError(error.message);
         }
